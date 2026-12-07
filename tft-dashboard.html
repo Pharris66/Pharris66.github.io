@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TFT 5-Cost Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, but made to be played with: a product-style explorer
+   IDEA a matchup screen: pick two boards, see who finishes higher out of 8
+   PICTURE the head-to-head tool itself, top of the page, with a 1st-to-8th finish track
+   COLOUR near-white ground, black ink, blue and orange for the two sides, nothing else
+   TYPE Geist throughout, large tight headings
+   LAYOUT short title, then three tool cards stacked full width; each card is controls left, result right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f8,#0b0c0e);--card:light-dark(#ffffff,#141619);--ink:light-dark(#0c0d0f,#f2f3f5);--soft:light-dark(#676c75,#9aa0a8);--rule:light-dark(#e7e8eb,#25282d);--fill:light-dark(#f0f1f3,#1d2024);--blue:light-dark(#257de0,#338ced);--orange:light-dark(#f47230,#e76624)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:clamp(36px,6vw,72px) 0 28px}
+h1{font-size:clamp(36px,6vw,60px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.1;letter-spacing:-.02em;font-weight:600;margin:0 0 6px}
+h3{font-size:17px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+p{margin:0}
+.lead{font-size:clamp(17px,1.8vw,20px);color:var(--soft);max-width:60ch}
+.lead b{color:var(--ink);font-weight:600}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.rules span{background:var(--card);border:1px solid var(--rule);border-radius:99px;padding:7px 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:clamp(20px,3vw,32px);margin-bottom:20px}
+.hint{color:var(--soft);font-size:15px;margin-bottom:20px;max-width:62ch}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lab{font-size:13px;color:var(--soft);margin:0 0 6px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--fill);border-radius:12px;padding:3px;gap:2px;margin-bottom:14px}
+.seg button{font:500 15px Geist,Inter,sans-serif;min-height:40px;min-width:44px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pick{border:1px solid var(--rule);border-radius:14px;padding:14px 14px 2px;margin-bottom:12px}
+.pick .who{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:10px}
+.sw{width:12px;height:12px;border-radius:50%;flex:none}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.presets button{font:500 14px Geist,Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.presets button:hover{background:var(--fill)}
+.verdict{font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.025em;font-weight:600;margin-bottom:22px;text-wrap:balance}
+.row{margin-bottom:16px}
+.row .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:6px}
+.row .top b{font-size:22px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.bar{height:12px;border-radius:99px;background:var(--fill);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .35s ease}
+.small{font-size:13px;color:var(--soft)}
+.trackbox{margin-top:26px;padding:0 14px}
+.track{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 22%,var(--fill)) 0 50%,var(--fill) 50% 100%)}
+.track .dot{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid var(--card);transition:left .35s ease}
+.ticks{position:relative;height:22px;margin-top:10px;font-size:13px;color:var(--soft)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.slots i{width:34px;height:34px;border-radius:10px;border:1.5px dashed var(--rule)}
+.slots i.on{border:0;background:var(--ink)}
+.big{font-size:clamp(56px,9vw,88px);line-height:.95;letter-spacing:-.05em;font-weight:700}
+.chip{display:inline-block;margin-top:12px;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:500;background:var(--fill)}
+.chip.good{background:color-mix(in srgb,var(--blue) 16%,transparent)}
+.chip.bad{background:color-mix(in srgb,var(--orange) 20%,transparent)}
+.mini{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:24px}
+.mini button{border:0;background:transparent;padding:0;cursor:pointer;color:var(--soft);font:500 13px Geist,Inter,sans-serif}
+.mini .col{height:96px;display:flex;align-items:flex-end;margin-bottom:6px}
+.mini .col i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:var(--fill);transition:height .35s ease}
+.mini button[aria-pressed=true]{color:var(--ink)}
+.mini button[aria-pressed=true] .col i{background:var(--ink)}
+.mini button:disabled{cursor:default;opacity:.5}
+.tierhead{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:flex-start}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:6px}
+.tier h3{display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--rule);margin-bottom:10px}
+.unit{padding:10px 0;border-bottom:1px solid var(--rule)}
+.unit .n{display:flex;justify-content:space-between;gap:8px;font-weight:500}
+.tag{font-size:12px;font-weight:500;background:var(--ink);color:var(--card);border-radius:99px;padding:2px 8px;white-space:nowrap;align-self:center}
+.div{position:relative;height:6px;background:var(--fill);border-radius:99px;margin:8px 0 6px}
+.div::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--soft)}
+.div i{position:absolute;top:0;bottom:0;border-radius:99px}
+.empty{color:var(--soft);font-size:14px;padding:10px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.two .card{margin:0}
+.take{list-style:none;margin:14px 0 0;padding:0;counter-reset:t}
+.take li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--rule)}
+.take li::before{counter-increment:t;content:counter(t);width:32px;height:32px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-weight:600;font-size:14px}
+.take b{display:block;font-weight:600}
+.take span{color:var(--soft);font-size:15px}
+details{margin:20px 0}
+summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+details p{color:var(--soft);font-size:15px;max-width:70ch;margin-bottom:10px}
+footer{padding:8px 0 48px;color:var(--soft);font-size:13px}
+a{color:var(--ink)}
+@media(max-width:760px){.split,.two,.tiers{grid-template-columns:minmax(0,1fr)}.two{gap:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Are 5-costs overrated?</h1>
+  <p class="lead">Mostly, yes. I pulled <b>2,427 high-rank Teamfight Tactics games</b> to see if the game's most expensive champions are worth chasing. Play with the data below.</p>
+  <div class="rules"><span>8 players per game</span><span>Top 4 counts as a win</span><span>Boards are only compared at the same level</span></div>
+</header>
+
+<section class="card" id="matchup">
+  <h2>Pick a matchup</h2>
+  <p class="hint">Choose two kinds of unit. You'll see how often boards holding each one finished top 4.</p>
+  <div class="split">
+    <div>
+      <p class="lab">Player level</p>
+      <div class="seg" id="h-lv"></div>
+      <div class="pick"><div class="who"><i class="sw" style="background:var(--blue)"></i>Unit A</div>
+        <div class="seg" id="a-c"></div><div class="seg" id="a-st"></div></div>
+      <div class="pick"><div class="who"><i class="sw" style="background:var(--orange)"></i>Unit B</div>
+        <div class="seg" id="b-c"></div><div class="seg" id="b-st"></div></div>
+      <p class="lab">Or try one of these</p>
+      <div class="presets" id="presets">
+        <button type="button" data-p="0">New 5-cost vs. upgraded 4-cost</button>
+        <button type="button" data-p="1">New 5-cost vs. new 1-cost</button>
+        <button type="button" data-p="2">Upgraded 5-cost vs. 3-star 3-cost</button>
+      </div>
+    </div>
+    <div aria-live="polite">
+      <div class="verdict" id="h-verdict"></div>
+      <div id="h-rows"></div>
+      <div class="trackbox">
+        <p class="lab" style="margin-left:-14px">Average finish</p>
+        <div class="track" id="h-track"></div>
+        <div class="ticks" id="h-ticks"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="builder">
+  <h2>How many 5-costs should you run?</h2>
+  <p class="hint">Set your level and how many 5-costs end up on your board.</p>
+  <div class="split">
+    <div>
+      <p class="lab">Player level</p>
+      <div class="seg" id="b-lv"></div>
+      <p class="lab">5-costs on the board</p>
+      <div class="seg" id="b-k"></div>
+      <p class="lab">Your board</p>
+      <div class="slots" id="b-slots"></div>
+    </div>
+    <div aria-live="polite">
+      <div class="big" id="b-big"></div>
+      <p class="small" id="b-cap"></p>
+      <span class="chip" id="b-chip"></span>
+      <div class="mini" id="b-mini"></div>
+      <p class="small" style="margin-top:8px">Top-4 rate by number of 5-costs. Tap a bar.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="tiers">
+  <div class="tierhead">
+    <div style="flex:1 1 260px"><h2>Which 5-costs are worth it?</h2>
+    <p class="hint">Each 5-cost compared with a typical board at the same level.</p></div>
+    <div><div class="seg" id="t-set"></div> <div class="seg" id="t-sort"></div></div>
+  </div>
+  <div class="tiers" id="t-out"></div>
+</section>
+
+<div class="two">
+  <section class="card">
+    <h2>If you play</h2>
+    <ol class="take">
+      <li><div><b>Don't bench a 2-star for a 1-star 5-cost.</b><span>At level 9, a fresh 5-cost did no better than a fresh 1-cost.</span></div></li>
+      <li><div><b>At level 8, fix your board first.</b><span>Every extra 5-cost at level 8 went with a worse finish.</span></div></li>
+      <li><div><b>Save the 5-cost pile for level 10.</b><span>At level 9, one or two is plenty. Four or more was the worst board.</span></div></li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>If you're Riot</h2>
+    <ol class="take">
+      <li><div><b>Give 1-star 5-costs a higher floor.</b><span>The first copy of the game's priciest unit plays like a 1-cost.</span></div></li>
+      <li><div><b>Close the gap between 5-costs.</b><span>In Set 17, Jhin and Graves finished about a full place apart.</span></div></li>
+      <li><div><b>Watch the popular traps.</b><span>Blitzcrank was Set 17's most-picked 5-cost and still finished below average.</span></div></li>
+    </ol>
+  </section>
+</div>
+
+<details>
+  <summary>How I made this</summary>
+  <p>I wrote a Python script that pulls ranked games from Riot's API (North America, Master rank and above), cleaned them into three SQL tables, and answered each question with a SQL query. Sets 14 to 17, about 600 games each, 19,416 final boards.</p>
+  <p>Players who reach a high level were usually winning already, and they are the ones who can afford 5-costs. So I only compare boards that finished at the same level.</p>
+  <p>In the last section, a unit is only called "worth chasing" or "overrated" when the gap is bigger than random luck would explain for its sample size.</p>
+  <p>Set 18 is left out because Riot changed its data format and the 5-costs couldn't be identified. These are patterns in finished games, not proof of cause.</p>
+  <p>Code and queries: <a href="https://github.com/Pharris66/tft-5cost-analysis">github.com/Pharris66/tft-5cost-analysis</a></p>
+</details>
+
+<footer>By Patrick Harris · Python, SQL, Riot Games API. Not endorsed by Riot Games.</footer>
+</div>
+
+<script>
+{
+/* average finish, top-4 % for boards holding a unit: Q1[level][cost-star] */
+const Q1={
+8:{'1-1':[6.26,15.4],'1-2':[5.41,31.4],'1-3':[4.88,42.0],'2-1':[6.34,15.1],'2-2':[5.55,28.6],'2-3':[4.2,56.6],'3-1':[6.38,14.8],'3-2':[5.6,27.6],'3-3':[3.73,67.5],'4-1':[6.19,17.5],'4-2':[5.38,31.8],'4-3':[1.88,90.2],'5-1':[5.82,24.1],'5-2':[5.23,35.7]},
+9:{'1-1':[4.6,48.8],'1-2':[3.73,66.6],'1-3':[3.13,79.1],'2-1':[4.82,45.0],'2-2':[3.76,66.2],'2-3':[2.67,85.8],'3-1':[4.96,42.0],'3-2':[3.77,65.5],'3-3':[2.34,91.9],'4-1':[4.99,39.8],'4-2':[3.54,71.0],'4-3':[1.24,99.5],'5-1':[4.64,47.4],'5-2':[3.26,75.1]},
+10:{'1-1':[2.45,86.8],'1-2':[2.01,92.7],'1-3':[1.75,96.7],'2-1':[2.3,88.8],'2-2':[1.99,93.1],'2-3':[1.81,96.4],'3-1':[2.32,89.8],'3-2':[1.98,94.0],'3-3':[1.5,100],'4-1':[2.72,81.4],'4-2':[1.92,95.3],'5-1':[2.45,87.4],'5-2':[1.77,96.7]}};
+/* top-4 %, gap vs level average, by number of 5-costs (0,1,2,3,4+) */
+const Q2={8:[[34.9,-.24],[29.4,.1],[24.4,.32],[20.0,.46],null],9:[[66.0,-.04],[68.5,-.18],[66.9,-.13],[62.0,.04],[53.4,.45]],10:[null,[88.9,.29],[93.6,.07],[95.9,-.09],[94.6,-.08]]};
+/* set, unit, % of boards, gap vs same level, clear of chance */
+const Q3=[[14,'Aurora',28.5,-.13,1],[14,'Renekton',25,-.09,0],[14,'Kobuko',24.7,-.07,0],[14,'Samira',12.1,-.07,0],[14,'Viego',22.9,.05,0],[14,'Zac',20.1,.16,1],[14,'Garen',20.4,.21,1],[14,'Urgot',12.3,.23,1],
+[15,'Gwen',12.3,-.05,0],[15,'Seraphine',18.8,.01,0],[15,'Yone',7.7,.02,0],[15,'Varus',11.9,.09,0],[15,'Lee Sin',21.3,.09,0],[15,'Braum',27.4,.14,1],[15,'Zyra',21.4,.37,1],[15,'Twisted Fate',15.3,.53,1],
+[16,'Galio',11.6,-.44,1],[16,'Aatrox',3.8,-.33,0],[16,'Lucian',24.9,-.21,1],[16,'Volibear',13.7,-.19,1],[16,'Tahm Kench',7.6,-.1,0],[16,'Shyvana',32.3,-.09,0],[16,'Xerath',2.7,-.05,0],[16,'Thresh',4.3,-.02,0],[16,'Fiddlesticks',20.1,-.01,0],[16,'Kindred',20.8,-.01,0],[16,'Zilean',8.9,.06,0],[16,'Ziggs',5.6,.07,0],[16,'Sett',16,.09,0],[16,'T-Hex',5,.1,0],[16,'Azir',16.9,.16,0],[16,'Ornn',13.2,.3,1],[16,'Annie',5,.36,1],[16,'Mel',6.8,.4,1],
+[17,'Jhin',19.9,-.2,1],[17,'Shen',25.9,.11,0],[17,'Bard',18.1,.14,0],[17,'Sona',16.2,.26,1],[17,'Blitzcrank',33.7,.27,1],[17,'Fiora',21.9,.36,1],[17,'Zed',1.6,.42,0],[17,'Morgana',2.1,.48,0],[17,'Vex',15.2,.69,1],[17,'Graves',12.7,.77,1]];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const label=u=>`${'★'.repeat(u.st)} ${u.c}-cost`;
+function seg(id,opts,get,set){
+  const el=$(id);
+  const draw=()=>{el.innerHTML=opts.map(o=>`<button type="button" aria-pressed="${String(o.v)===String(get())}" data-v="${esc(o.v)}">${esc(o.t)}</button>`).join('')};
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;set(b.dataset.v);draw()});
+  draw();return draw;
+}
+const LV=[8,9,10].map(v=>({v,t:'Level '+v}));
+const COST=[1,2,3,4,5].map(v=>({v,t:v+'-cost'}));
+const STAR=[1,2,3].map(v=>({v,t:'★'.repeat(v)}));
+
+/* ---------- matchup ---------- */
+const h={lv:9,a:{c:5,st:1},b:{c:4,st:2}};
+$('h-ticks').innerHTML=['1st','2nd','3rd','4th','5th','6th','7th','8th'].map((t,i)=>`<span style="left:${i/7*100}%">${t}</span>`).join('');
+function drawH(){
+  const ra=Q1[h.lv][h.a.c+'-'+h.a.st],rb=Q1[h.lv][h.b.c+'-'+h.b.st];
+  const same=h.a.c===h.b.c&&h.a.st===h.b.st;
+  let v;
+  if(same)v='Pick two different units.';
+  else if(!ra||!rb)v=`Too few level ${h.lv} boards had a ${label(ra?h.b:h.a)} to say.`;
+  else if(Math.abs(ra[1]-rb[1])<3)v='Basically a tie.';
+  else v=`The ${label(ra[1]>rb[1]?h.a:h.b)} comes out ahead.`;
+  $('h-verdict').textContent=v;
+  const row=(u,r,col)=>`<div class="row"><div class="top"><span>Boards with a ${esc(label(u))}</span><b>${r?Math.round(r[1])+'%':'—'}</b></div><div class="bar"><i style="width:${r?r[1]:0}%;background:var(${col})"></i></div><p class="small" style="margin-top:4px">${r?'finished top 4':'too rare to measure'}</p></div>`;
+  $('h-rows').innerHTML=row(h.a,ra,'--blue')+row(h.b,rb,'--orange');
+  const dot=(r,col,u)=>r?`<div class="dot" style="left:${(r[0]-1)/7*100}%;background:var(${col})" title="${esc(label(u))}: average finish ${r[0].toFixed(1)}"></div>`:'';
+  $('h-track').innerHTML=dot(ra,'--blue',h.a)+dot(rb,'--orange',h.b);
+}
+const hs=[
+  seg('h-lv',LV,()=>h.lv,v=>{h.lv=+v;drawH()}),
+  seg('a-c',COST,()=>h.a.c,v=>{h.a.c=+v;drawH()}),
+  seg('a-st',STAR,()=>h.a.st,v=>{h.a.st=+v;drawH()}),
+  seg('b-c',COST,()=>h.b.c,v=>{h.b.c=+v;drawH()}),
+  seg('b-st',STAR,()=>h.b.st,v=>{h.b.st=+v;drawH()})];
+const PRE=[{lv:9,a:{c:5,st:1},b:{c:4,st:2}},{lv:9,a:{c:5,st:1},b:{c:1,st:1}},{lv:9,a:{c:5,st:2},b:{c:3,st:3}}];
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.p];h.lv=p.lv;h.a={...p.a};h.b={...p.b};for(const d of hs)d();drawH()});
+drawH();
+
+/* ---------- board builder ---------- */
+const KS=['0','1','2','3','4+'];
+const bd={lv:9,k:1};
+function drawB(){
+  const r=Q2[bd.lv][bd.k],n=Math.min(bd.k,4);
+  $('b-slots').innerHTML=Array.from({length:bd.lv},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('');
+  const chip=$('b-chip');
+  if(!r){$('b-big').textContent='—';$('b-cap').textContent=`Almost nobody finished level ${bd.lv} with ${KS[bd.k]} five-costs.`;chip.className='chip';chip.textContent='Not enough games'}
+  else{
+    $('b-big').textContent=Math.round(r[0])+'%';
+    $('b-cap').textContent='of these boards finished top 4';
+    const g=r[1]<=-.1?'good':r[1]>=.1?'bad':'';
+    chip.className='chip '+g;
+    chip.textContent=(g==='good'?'Better than':g==='bad'?'Worse than':'About the same as')+` a typical level ${bd.lv} board`;
+  }
+  $('b-mini').innerHTML=KS.map((k,i)=>{const x=Q2[bd.lv][i];return `<button type="button" data-k="${i}" aria-pressed="${i===bd.k}"${x?'':' disabled'} aria-label="${k} five-costs"><div class="col"><i style="height:${x?x[0]:4}%"></i></div>${k}</button>`}).join('');
+}
+const bk=seg('b-k',KS.map((t,i)=>({v:i,t})),()=>bd.k,v=>{bd.k=+v;drawB()});
+seg('b-lv',LV,()=>bd.lv,v=>{bd.lv=+v;drawB()});
+$('b-mini').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;bd.k=+b.dataset.k;bk();drawB()});
+drawB();
+
+/* ---------- tier list ---------- */
+const t={set:17,sort:'v'};
+function drawT(){
+  const rows=Q3.filter(r=>r[0]===t.set);
+  const top=Math.max(...rows.map(r=>r[2]));
+  const by=(a,b)=>t.sort==='v'?a[3]-b[3]:b[2]-a[2];
+  const groups=[['Worth chasing','--blue',rows.filter(r=>r[4]&&r[3]<0)],['About average','--soft',rows.filter(r=>!r[4])],['Overrated','--orange',rows.filter(r=>r[4]&&r[3]>0)]];
+  $('t-out').innerHTML=groups.map(([name,col,list])=>`<div class="tier"><h3><i class="sw" style="background:var(${col})"></i>${name}</h3>${list.length?[...list].sort(by).map(r=>{
+    const w=Math.min(Math.abs(r[3])/.8,1)*50,left=r[3]<0?50-w:50;
+    const note=r[4]?`${Math.abs(r[3]).toFixed(1)} places ${r[3]<0?'better':'worse'}`:'No clear edge';
+    return `<div class="unit"><div class="n"><span>${esc(r[1])}</span>${r[2]===top?'<span class="tag">Most picked</span>':''}</div><div class="div"><i style="left:${left}%;width:${w}%;background:var(${r[4]?(r[3]<0?'--blue':'--orange'):'--soft'})"></i></div><p class="small">${note} · on ${Math.round(r[2])}% of boards</p></div>`}).join(''):'<p class="empty">None in this set.</p>'}</div>`).join('');
+}
+seg('t-set',[14,15,16,17].map(v=>({v,t:'Set '+v})),()=>t.set,v=>{t.set=+v;drawT()});
+seg('t-sort',[{v:'v',t:'Strongest first'},{v:'p',t:'Most picked first'}],()=>t.sort,v=>{t.sort=v;drawT()});
+drawT();
+}
+</script>
+</body>
+</html>
