@@ -167,7 +167,7 @@ a{color:var(--ink)}
   <section class="card">
     <h2>If you play</h2>
     <ol class="take">
-      <li><div><b>Don't bench a 2-star for a 1-star 5-cost.</b><span>At level 9, a fresh 5-cost did no better than a fresh 1-cost.</span></div></li>
+      <li><div><b>Keep your 2-star 4-costs.</b><span>They beat a fresh 5-cost in every set. Swapping out a cheaper 2-star is a closer call.</span></div></li>
       <li><div><b>At level 8, fix your board first.</b><span>Every extra 5-cost at level 8 went with a worse finish.</span></div></li>
       <li><div><b>Save the 5-cost pile for level 10.</b><span>At level 9, one or two is plenty. Four or more was the worst board.</span></div></li>
     </ol>
@@ -175,8 +175,8 @@ a{color:var(--ink)}
   <section class="card">
     <h2>If you're Riot</h2>
     <ol class="take">
-      <li><div><b>Give 1-star 5-costs a higher floor.</b><span>The first copy of the game's priciest unit plays like a 1-cost.</span></div></li>
       <li><div><b>Close the gap between 5-costs.</b><span>In Set 17, Jhin and Graves finished about a full place apart.</span></div></li>
+      <li><div><b>Leave 1-star 5-costs weak.</b><span>The first copy plays like a 1-cost, and that keeps reroll comps alive.</span></div></li>
       <li><div><b>Watch the popular traps.</b><span>Blitzcrank was Set 17's most-picked 5-cost and still finished below average.</span></div></li>
     </ol>
   </section>
@@ -187,7 +187,7 @@ a{color:var(--ink)}
   <p>I wrote a Python script that pulls ranked games from Riot's API (North America, Master rank and above), cleaned them into three SQL tables, and answered each question with a SQL query. Sets 14 to 17, about 600 games each, 19,416 final boards.</p>
   <p>Players who reach a high level were usually winning already, and they are the ones who can afford 5-costs. So I only compare boards that finished at the same level.</p>
   <p>In the last section, a unit is only called "worth chasing" or "overrated" when the gap is bigger than random luck would explain for its sample size.</p>
-  <p>Set 18 is left out because Riot changed its data format and the 5-costs couldn't be identified. These are patterns in finished games, not proof of cause.</p>
+  <p>Set 18 is left out because Riot changed its data format and the 5-costs couldn't be identified. These are patterns in finished games, not proof of cause. 5-cost boards may also be harder to play well, so weaker play could make these units look worse than they are.</p>
   <p>Code and queries: <a href="https://github.com/Pharris66/tft-5cost-analysis">github.com/Pharris66/tft-5cost-analysis</a></p>
 </details>
 
